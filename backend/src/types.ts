@@ -7,6 +7,13 @@ export const SLOTS = [
 
 export type Slot = (typeof SLOTS)[number];
 
+export const SLOT_LABELS: Record<Slot, string> = {
+  morning_fasting: 'Morning (fasting)',
+  after_breakfast: 'After breakfast',
+  after_lunch: 'After lunch',
+  after_dinner: 'After dinner'
+};
+
 export interface AuthUser {
   id: string;
   name: string;
@@ -16,7 +23,7 @@ export interface AuthUser {
 export interface Reading {
   id: string;
   userId: string;
-  readingDate: string;
+  date: string;
   slot: Slot;
   value: number;
   createdAt: string;
@@ -24,7 +31,7 @@ export interface Reading {
 }
 
 export interface CreateReadingInput {
-  readingDate: string;
+  date: string;
   slot: Slot;
   value: number;
 }

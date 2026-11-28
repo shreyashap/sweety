@@ -7,6 +7,7 @@ import { errorHandler } from './middleware/errorHandler';
 import { notFound } from './middleware/notFound';
 import { authRouter } from './routes/auth';
 import { healthRouter } from './routes/health';
+import { readingRouter } from './routes/readings';
 
 const app = express();
 
@@ -18,6 +19,7 @@ app.use(cookieParser());
 
 app.use('/api/auth', authRouter);
 app.use('/api/health', healthRouter);
+app.use('/api/readings', readingRouter);
 
 app.use(notFound);
 app.use(errorHandler);

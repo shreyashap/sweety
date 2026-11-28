@@ -1,6 +1,7 @@
 import { db } from '../config/db';
 import { HttpError } from '../errors';
 import type { AuthUser } from '../types';
+import { isUniqueViolation } from '../utils/dbErrors';
 
 export interface UserCredentials extends AuthUser {
   passwordHash: string;
@@ -32,9 +33,6 @@ const toCredentials = (row: CredentialsRow): UserCredentials => ({
   ...toAuthUser(row),
   passwordHash: row.password_hash
 });
-
-const isUniqueViolation = (error: unknown): boolean =>
-  typeof error === 'object' && error !== null && 'code' in error && error.code === '23505';
 
 export const userRepository = {
   async findCredentialsByEmail(email: string): Promise<UserCredentials | null> {
