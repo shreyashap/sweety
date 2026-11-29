@@ -46,7 +46,9 @@ npm install
 npm run dev
 ```
 
-The frontend runs on `http://localhost:5173` and proxies `/api` to `http://localhost:3000` by default. Change `VITE_API_PROXY_TARGET` in `frontend/.env` if the API uses another port.
+Set `VITE_API_URL` to the backend API base URL, including `/api`. For local development use `http://localhost:3000/api`; on Vercel use `https://<your-backend-domain>/api`. This value is baked into the build, so set it before deploying and redeploy after changing it.
+
+The backend `CLIENT_ORIGIN` must match the frontend origin exactly.
 
 ## Assumptions
 

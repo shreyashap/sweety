@@ -1,6 +1,14 @@
 import { MESSAGES } from '../constants/app'
 
-const API_BASE_URL = import.meta.env.VITE_API_URL ?? '/api'
+const buildApiUrl = (path: string): string => {
+  const baseUrl = import.meta.env.VITE_API_URL
+
+  if (!baseUrl) {
+    throw new Error(MESSAGES.missingApiUrl)
+  }
+
+  return `${baseUrl.replace(/\/+$/, '')}${path}`
+}
 
 export class ApiError extends Error {
   readonly status: number
@@ -13,7 +21,7 @@ export class ApiError extends Error {
 }
 
 const request = async <T>(path: string, options: RequestInit = {}): Promise<T> => {
-  const response = await fetch(`${API_BASE_URL}${path}`, {
+  const response = await fetch(buildApiUrl(path), {
     ...options,
     credentials: 'include',
     headers: {

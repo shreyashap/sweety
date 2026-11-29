@@ -61,6 +61,7 @@ export const MESSAGES = {
   emptyReadings: 'No readings recorded for this date.',
   emptyHistory: 'No readings recorded yet.',
   chartUnavailable: 'Chart data is unavailable for this report.',
+  missingApiUrl: 'VITE_API_URL is not configured. Set it to the backend API URL and rebuild.',
   loadError: 'Something went wrong. Please try again.',
   saveError: 'Unable to save the reading. Please try again.'
 } as const
