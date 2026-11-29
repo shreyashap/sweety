@@ -53,6 +53,20 @@ export const dateQuerySchema = z.object({
   date: dateSchema
 });
 
+const positiveInt = (label: string, max?: number) => {
+  const schema = z.coerce
+    .number({ error: `Please enter a valid ${label}.` })
+    .int(`Please enter a valid ${label}.`)
+    .min(1, `${label} must be at least 1.`);
+
+  return max ? schema.max(max, `${label} cannot exceed ${max}.`) : schema;
+};
+
+export const historyQuerySchema = z.object({
+  page: positiveInt('page').default(1),
+  limit: positiveInt('limit', 50).default(10)
+});
+
 export const readingIdParamSchema = z.object({
   id: z.string().uuid('Invalid reading id.')
 });

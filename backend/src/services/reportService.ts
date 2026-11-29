@@ -1,3 +1,4 @@
+import { cache, reportCacheKey } from '../cache/cache';
 import { readingRepository } from '../repositories/readingRepository';
 import type { Reading, Report, ReportSummary, ReportType } from '../types';
 import { getReportRange } from '../utils/reportRanges';
@@ -25,27 +26,27 @@ const buildReport = async (
   type: ReportType,
   date: string
 ): Promise<Report> => {
+  const key = reportCacheKey(userId, type, date);
+  const cached = await cache.get<Report>(key);
+
+  if (cached) {
+    return cached;
+  }
+
   const range = getReportRange(type, date);
   const readings = await readingRepository.findByDateRange(userId, range.from, range.to);
   const summary = summarize(readings);
   const message = summary.count === 0 ? EMPTY_MESSAGE : undefined;
-
-  if (type === 'daily') {
-    return {
-      type,
-      range,
-      summary,
-      readings,
-      ...(message ? { message } : {})
-    };
-  }
-
-  return {
+  const report: Report = {
     type,
     range,
     summary,
+    readings,
     ...(message ? { message } : {})
   };
+
+  await cache.set(key, report);
+  return report;
 };
 
 export const reportService = {

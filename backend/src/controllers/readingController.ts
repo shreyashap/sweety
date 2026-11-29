@@ -4,6 +4,7 @@ import { getUserId } from '../utils/requestUser';
 import {
   createReadingSchema,
   dateQuerySchema,
+  historyQuerySchema,
   readingIdParamSchema,
   updateReadingSchema
 } from '../validators/readings';
@@ -13,6 +14,12 @@ export const readingController = {
     const { date } = dateQuerySchema.parse(req.query);
     const readings = await readingService.listByDate(getUserId(req), date);
     res.json({ readings });
+  }),
+
+  history: asyncHandler(async (req, res) => {
+    const { page, limit } = historyQuerySchema.parse(req.query);
+    const result = await readingService.listHistory(getUserId(req), page, limit);
+    res.json(result);
   }),
 
   create: asyncHandler(async (req, res) => {

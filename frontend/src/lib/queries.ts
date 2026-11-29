@@ -1,9 +1,12 @@
 import { API_ROUTES } from '../constants/app'
 import { api } from './api'
-import type { Reading, ReadingInput, Report } from '../types'
+import type { PaginatedReadings, Reading, ReadingInput, Report } from '../types'
 
 export const fetchReadings = (date: string): Promise<{ readings: Reading[] }> =>
   api.get<{ readings: Reading[] }>(`${API_ROUTES.readings}?date=${encodeURIComponent(date)}`)
+
+export const fetchReadingHistory = (page: number, limit: number): Promise<PaginatedReadings> =>
+  api.get<PaginatedReadings>(`${API_ROUTES.readingsHistory}?page=${page}&limit=${limit}`)
 
 export const createReading = (input: ReadingInput): Promise<{ reading: Reading }> =>
   api.post<{ reading: Reading }>(API_ROUTES.readings, input)

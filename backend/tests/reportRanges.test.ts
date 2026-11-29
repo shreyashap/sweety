@@ -16,17 +16,17 @@ describe('report ranges', () => {
     });
   });
 
-  it('uses the whole previous month for a monthly report', () => {
+  it('uses the whole selected month for a monthly report', () => {
     expect(getReportRange('monthly', '2026-10-15')).toEqual({
-      from: '2026-09-01',
-      to: '2026-09-30'
+      from: '2026-10-01',
+      to: '2026-10-31'
     });
   });
 
-  it('handles January by using December of the previous year', () => {
-    expect(getReportRange('monthly', '2027-01-15')).toEqual({
-      from: '2026-12-01',
-      to: '2026-12-31'
+  it('uses the correct number of days in the selected month', () => {
+    expect(getReportRange('monthly', '2028-02-10')).toEqual({
+      from: '2028-02-01',
+      to: '2028-02-29'
     });
   });
 });

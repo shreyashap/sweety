@@ -1,6 +1,7 @@
+import { cache, reportCachePattern } from '../cache/cache';
 import { HttpError } from '../errors';
 import { readingRepository } from '../repositories/readingRepository';
-import type { CreateReadingInput, Reading } from '../types';
+import type { CreateReadingInput, PaginatedReadings, Reading } from '../types';
 import { duplicateSlotError } from '../utils/slots';
 
 const MAX_READINGS_PER_DAY = 4;
@@ -8,6 +9,23 @@ const MAX_READINGS_PER_DAY = 4;
 export const readingService = {
   async listByDate(userId: string, date: string): Promise<Reading[]> {
     return readingRepository.findByDate(userId, date);
+  },
+
+  async listHistory(userId: string, page: number, limit: number): Promise<PaginatedReadings> {
+    const { readings, total } = await readingRepository.findPaginated(userId, page, limit);
+    const totalPages = Math.ceil(total / limit);
+
+    return {
+      readings,
+      pagination: {
+        page,
+        limit,
+        total,
+        totalPages,
+        hasNext: page < totalPages,
+        hasPrevious: page > 1
+      }
+    };
   },
 
   async create(userId: string, input: CreateReadingInput): Promise<Reading> {
@@ -23,7 +41,9 @@ export const readingService = {
       throw duplicateSlotError(input.slot);
     }
 
-    return readingRepository.create(userId, input);
+    const reading = await readingRepository.create(userId, input);
+    await cache.deleteByPattern(reportCachePattern(userId));
+    return reading;
   },
 
   async update(userId: string, id: string, input: CreateReadingInput): Promise<Reading> {
@@ -45,6 +65,7 @@ export const readingService = {
       throw new HttpError(404, 'Reading not found.');
     }
 
+    await cache.deleteByPattern(reportCachePattern(userId));
     return updated;
   },
 
@@ -54,5 +75,7 @@ export const readingService = {
     if (!deleted) {
       throw new HttpError(404, 'Reading not found.');
     }
+
+    await cache.deleteByPattern(reportCachePattern(userId));
   }
 };

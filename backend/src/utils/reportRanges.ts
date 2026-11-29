@@ -13,12 +13,10 @@ export const getReportRange = (type: ReportType, date: string): ReportRange => {
     return { from: `${year}-${pad(month)}-01`, to: date };
   }
 
-  const previousYear = month === 1 ? year - 1 : year;
-  const previousMonth = month === 1 ? 12 : month - 1;
-  const lastDay = new Date(previousYear, previousMonth, 0).getDate();
+  const lastDay = new Date(year, month, 0).getDate();
 
   return {
-    from: `${previousYear}-${pad(previousMonth)}-01`,
-    to: `${previousYear}-${pad(previousMonth)}-${pad(lastDay)}`
+    from: `${year}-${pad(month)}-01`,
+    to: `${year}-${pad(month)}-${pad(lastDay)}`
   };
 };

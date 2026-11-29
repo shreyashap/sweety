@@ -53,6 +53,33 @@ export const readingRepository = {
     return result.rows.map(toReading);
   },
 
+  async findPaginated(
+    userId: string,
+    page: number,
+    limit: number
+  ): Promise<{ readings: Reading[]; total: number }> {
+    const offset = (page - 1) * limit;
+    const [rows, count] = await Promise.all([
+      db.query<ReadingRow>(
+        `SELECT id, user_id, reading_date AS date, slot, value, created_at, updated_at
+         FROM readings
+         WHERE user_id = $1
+         ORDER BY reading_date DESC, ${slotOrder} DESC, id DESC
+         LIMIT $2 OFFSET $3`,
+        [userId, limit, offset]
+      ),
+      db.query<{ count: string }>(
+        'SELECT COUNT(*)::text AS count FROM readings WHERE user_id = $1',
+        [userId]
+      )
+    ]);
+
+    return {
+      readings: rows.rows.map(toReading),
+      total: Number(count.rows[0]?.count ?? 0)
+    };
+  },
+
   async countByDate(userId: string, date: string): Promise<number> {
     const result = await db.query<{ count: string }>(
       'SELECT COUNT(*)::text AS count FROM readings WHERE user_id = $1 AND reading_date = $2',

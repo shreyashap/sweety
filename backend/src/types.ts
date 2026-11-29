@@ -36,6 +36,20 @@ export interface CreateReadingInput {
   value: number;
 }
 
+export interface Pagination {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+  hasNext: boolean;
+  hasPrevious: boolean;
+}
+
+export interface PaginatedReadings {
+  readings: Reading[];
+  pagination: Pagination;
+}
+
 export type ReportType = 'daily' | 'month-to-date' | 'monthly';
 
 export interface ReportRange {

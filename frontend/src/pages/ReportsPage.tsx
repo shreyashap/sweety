@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import Alert from '../components/Alert'
 import Card from '../components/Card'
+import MonthlyReportCard from '../components/MonthlyReportCard'
 import ReportCard from '../components/ReportCard'
 import Spinner from '../components/Spinner'
 import { MESSAGES } from '../constants/app'
@@ -86,9 +87,13 @@ export default function ReportsPage() {
         </Card>
       ) : (
         <div className="grid gap-5">
-          {reports.map((report) => (
-            <ReportCard key={report.type} report={report} />
-          ))}
+          {reports.map((report) =>
+            report.type === 'monthly' ? (
+              <MonthlyReportCard key={report.type} report={report} />
+            ) : (
+              <ReportCard key={report.type} report={report} />
+            )
+          )}
         </div>
       )}
     </div>

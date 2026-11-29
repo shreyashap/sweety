@@ -1,4 +1,5 @@
 import app from './app';
+import { cache } from './cache/cache';
 import { db } from './config/db';
 import { env } from './config/env';
 
@@ -11,6 +12,7 @@ const shutdown = (signal: string) => {
 
   server.close(async (error) => {
     try {
+      await cache.quit();
       await db.end();
     } catch (closeError) {
       console.error(closeError);

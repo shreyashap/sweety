@@ -23,11 +23,19 @@ Create an empty PostgreSQL database, put its connection string in `.env` as `DAT
 set -a && source .env && set +a && psql "$DATABASE_URL" -f db/schema.sql
 ```
 
-Start the API on `http://localhost:3000`:
+Start Redis locally (default `redis://localhost:6379`) and the API on `http://localhost:3000`:
 
 ```bash
 npm run dev
 ```
+
+Seed one demo user with 14 days of readings:
+
+```bash
+npm run seed:demo
+```
+
+Demo login: `demo@sweety.test` / `Demo12345`.
 
 ## Frontend setup
 
@@ -44,7 +52,7 @@ The frontend runs on `http://localhost:5173` and proxies `/api` to `http://local
 
 - Dates are stored as local calendar dates in `YYYY-MM-DD` format.
 - The four slots are `morning_fasting`, `after_breakfast`, `after_lunch`, and `after_dinner`.
-- “Monthly” means the full calendar month before the selected date.
+- “Monthly” means the full calendar month containing the selected date.
 - Auth uses a JWT stored in an `httpOnly` cookie.
 
 ## Useful commands

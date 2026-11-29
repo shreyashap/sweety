@@ -15,6 +15,7 @@ export const API_ROUTES = {
     me: '/auth/me'
   },
   readings: '/readings',
+  readingsHistory: '/readings/history',
   reports: {
     daily: '/reports/daily',
     monthToDate: '/reports/month-to-date',
@@ -58,6 +59,8 @@ export const MESSAGES = {
   futureDate: 'Date cannot be in the future.',
   emptyReport: 'No readings found for this period.',
   emptyReadings: 'No readings recorded for this date.',
+  emptyHistory: 'No readings recorded yet.',
+  chartUnavailable: 'Chart data is unavailable for this report.',
   loadError: 'Something went wrong. Please try again.',
   saveError: 'Unable to save the reading. Please try again.'
 } as const
@@ -75,8 +78,18 @@ export const REPORT_META: Record<ReportType, { title: string; description: strin
   },
   monthly: {
     title: 'Monthly report',
-    description: 'The full calendar month before the selected date.'
+    description: 'The full calendar month containing the selected date.'
   }
 }
 
 export const UNIT = 'mg/dl'
+
+export const CHART = {
+  width: 720,
+  height: 260,
+  padding: { top: 20, right: 16, bottom: 40, left: 44 },
+  maxLabels: 6,
+  colors: { grid: '#e2e8f0', area: 'rgba(22, 184, 126, 0.14)' }
+} as const
+
+export const HISTORY_PAGE_SIZE = 5

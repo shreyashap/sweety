@@ -14,7 +14,8 @@ const formatDate = (date: Date): string =>
 const selectedDate = formatDate(new Date());
 const [selectedYear, selectedMonth] = selectedDate.split('-').map(Number);
 const firstOfMonth = `${selectedYear}-${pad(selectedMonth)}-01`;
-const previousMonth = getReportRange('monthly', selectedDate);
+const currentMonth = getReportRange('monthly', selectedDate);
+const outsideMonthDate = formatDate(new Date(selectedYear, selectedMonth - 2, 5));
 
 const testEmails: string[] = [];
 
@@ -108,7 +109,7 @@ describe('reports', () => {
     const { cookie } = await createUser();
     await createReading(cookie, firstOfMonth, 'morning_fasting', 80);
     await createReading(cookie, selectedDate, 'after_lunch', 120);
-    await createReading(cookie, previousMonth.from, 'morning_fasting', 200);
+    await createReading(cookie, outsideMonthDate, 'morning_fasting', 200);
 
     const response = await getReport(cookie, 'month-to-date');
 
@@ -122,23 +123,33 @@ describe('reports', () => {
       average: 100,
       count: 2
     });
+    expect(response.body.report.readings).toHaveLength(2);
+    expect(response.body.report.readings[0]).toMatchObject({
+      date: firstOfMonth,
+      value: 80
+    });
   });
 
-  it('uses only the whole previous month for the monthly report', async () => {
+  it('uses only the whole selected month for the monthly report', async () => {
     const { cookie } = await createUser();
-    await createReading(cookie, previousMonth.from, 'morning_fasting', 110);
-    await createReading(cookie, previousMonth.to, 'after_lunch', 130);
-    await createReading(cookie, selectedDate, 'morning_fasting', 90);
+    await createReading(cookie, firstOfMonth, 'morning_fasting', 110);
+    await createReading(cookie, selectedDate, 'after_lunch', 130);
+    await createReading(cookie, outsideMonthDate, 'morning_fasting', 90);
 
     const response = await getReport(cookie, 'monthly');
 
-    expect(response.body.report.range).toEqual(previousMonth);
+    expect(response.body.report.range).toEqual(currentMonth);
     expect(response.body.report.summary).toEqual({
       highest: 130,
       lowest: 110,
       average: 120,
       count: 2
     });
+    expect(response.body.report.readings).toHaveLength(2);
+    expect(response.body.report.readings.map((reading: { value: number }) => reading.value)).toEqual([
+      110,
+      130
+    ]);
   });
 
   it('keeps report data scoped to the logged-in user', async () => {
