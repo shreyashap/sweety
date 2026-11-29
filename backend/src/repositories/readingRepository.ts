@@ -42,6 +42,17 @@ export const readingRepository = {
     return result.rows.map(toReading);
   },
 
+  async findByDateRange(userId: string, from: string, to: string): Promise<Reading[]> {
+    const result = await db.query<ReadingRow>(
+      `SELECT id, user_id, reading_date AS date, slot, value, created_at, updated_at
+       FROM readings
+       WHERE user_id = $1 AND reading_date BETWEEN $2 AND $3
+       ORDER BY reading_date, ${slotOrder}`,
+      [userId, from, to]
+    );
+    return result.rows.map(toReading);
+  },
+
   async countByDate(userId: string, date: string): Promise<number> {
     const result = await db.query<{ count: string }>(
       'SELECT COUNT(*)::text AS count FROM readings WHERE user_id = $1 AND reading_date = $2',
