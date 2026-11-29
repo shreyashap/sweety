@@ -36,16 +36,37 @@ export interface CreateReadingInput {
   value: number;
 }
 
-export interface ReadingSummary {
-  highest: number;
-  lowest: number;
-  average: number;
-  count: number;
-  range: {
-    from: string;
-    to: string;
-  };
+export type ReportType = 'daily' | 'month-to-date' | 'monthly';
+
+export interface ReportRange {
+  from: string;
+  to: string;
 }
+
+export interface ReportSummary {
+  highest: number | null;
+  lowest: number | null;
+  average: number | null;
+  count: number;
+}
+
+interface BaseReport {
+  type: ReportType;
+  range: ReportRange;
+  summary: ReportSummary;
+  message?: string;
+}
+
+export interface DailyReport extends BaseReport {
+  type: 'daily';
+  readings: Reading[];
+}
+
+export interface PeriodReport extends BaseReport {
+  type: 'month-to-date' | 'monthly';
+}
+
+export type Report = DailyReport | PeriodReport;
 
 declare global {
   namespace Express {
