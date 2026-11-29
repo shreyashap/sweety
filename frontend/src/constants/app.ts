@@ -1,4 +1,4 @@
-import type { Slot } from '../types'
+import type { ReportType, Slot } from '../types'
 
 export const ROUTES = {
   login: '/login',
@@ -63,3 +63,20 @@ export const MESSAGES = {
 } as const
 
 export const REPORT_TYPES = ['daily', 'month-to-date', 'monthly'] as const
+
+export const REPORT_META: Record<ReportType, { title: string; description: string }> = {
+  daily: {
+    title: 'Daily report',
+    description: 'All readings recorded on the selected date.'
+  },
+  'month-to-date': {
+    title: 'Month to date',
+    description: 'From the first day of the month through the selected date.'
+  },
+  monthly: {
+    title: 'Monthly report',
+    description: 'The full calendar month before the selected date.'
+  }
+}
+
+export const UNIT = 'mg/dl'

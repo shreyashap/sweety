@@ -1,3 +1,55 @@
 # Sweety – Blood Glucose Tracker
 
 Sweety records up to four blood glucose readings per day and shows daily and monthly reports.
+
+## Project structure
+
+```text
+backend/    Express API, PostgreSQL schema, and tests
+frontend/   React + Tailwind UI
+```
+
+## Backend setup
+
+```bash
+cd backend
+cp .env.example .env
+npm install
+```
+
+Create an empty PostgreSQL database, put its connection string in `.env` as `DATABASE_URL`, then apply the schema:
+
+```bash
+set -a && source .env && set +a && psql "$DATABASE_URL" -f db/schema.sql
+```
+
+Start the API on `http://localhost:3000`:
+
+```bash
+npm run dev
+```
+
+## Frontend setup
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+The frontend runs on `http://localhost:5173` and proxies `/api` to `http://localhost:3000` by default. Change `VITE_API_PROXY_TARGET` in `frontend/.env` if the API uses another port.
+
+## Assumptions
+
+- Dates are stored as local calendar dates in `YYYY-MM-DD` format.
+- The four slots are `morning_fasting`, `after_breakfast`, `after_lunch`, and `after_dinner`.
+- “Monthly” means the full calendar month before the selected date.
+- Auth uses a JWT stored in an `httpOnly` cookie.
+
+## Useful commands
+
+```bash
+cd backend && npm test
+cd frontend && npm run lint && npm run build
+```
